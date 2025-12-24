@@ -1,0 +1,41 @@
+To Craete React App
+    npm create vite@latest
+
+Go Inside the new react app folder
+    cd create_first_component
+  
+To Install node package manager
+    npm install
+    
+To Run the react app
+    npm run dev
+
+To Use InLine Style in React 
+    <h2 style={{ "background-color": "lightgreen" }}>
+      Random Number is : {randomNumber}
+    </h2>
+
+Install Bootstrap (go to bootstrap site and you can find the below command )
+    npm i bootstrap@5.3.3
+
+to Use bootstarp in componenents
+    import "bootstrap/dist/css/bootstrap.min.css"
+
+To Import a componenents into a component
+    import TodoItem1 from "./components/TodoItem1";
+
+Link for React Icon Library : https://react-icons.github.io/react-icons/
+install react icon library 
+    npm install react-icons --save
+import a react icon as component into a componenents
+    import { AiFillDelete } from "react-icons/ai";   -- import 
+    <AiFillDelete /> -- component
+
+DOS command
+===============================
+
+cd ..  -- one folder back 
+cd ../..  -- two folders back
+cd 'projectname' -- go inside the folder with projectname
+
+"./components/AddTodo" -- check in the same directory and insdie components folder

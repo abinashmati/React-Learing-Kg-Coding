@@ -1,0 +1,1014 @@
+Class Based components
+import { Component } from "react";
+
+class ClassBasedComponent extends Component {
+  render() {
+    return (
+      <div>
+        <h3>this is class based component</h3>
+      </div>
+    );
+  }
+}
+export default ClassBasedComponent;
+
+
+Map Method
+In a Component we can only write jsx code that is looks like html , 
+javascript expressions inside {} , write another component. we can't write for loop to loop through an array.
+so we can use Map method to loop through an array and we can write the map method 
+inside he {} as a javascript expression.
+as i can't write loop in jsx so the alternate is map method.
+Why we can't write loop in jsx ?
+map() returns a value (a new array), and JSX allows expressions that produce values.A for loop is a statement, not an expression.
+JSX does not allow statements inside { }.Because JSX curly braces expect a value, and for does not return one.
+Example:
+function App() {
+let foodItems = ["Dal", "Green vegis", "Rice", "Salad", "Milk", "Ghee"];
+return (
+<>
+    <h1>Healthy Foods</h1>
+    <ul className="list-group">
+        {foodItems.map((item) => (
+        <li key={item} className="list-group-item">
+            {item}
+        </li>
+        ))}
+    </ul>
+</>
+);
+}
+
+Conditional Rendering
+same way as i can't write loops same way i can't write if else in jsx so for that the alternate is 
+if else ,Ternary operator and logical operator
+if we use if else then whole page content will be gone and show only that you want to return
+ if (foodItems.length === 0) {
+  return <h3>I am still Hungry.!</h3>;
+}
+
+Ternary operator
+{foodItems.length === 0 ? <h3>I am still Hungry.!</h3> : null}
+
+when there are below falsy values then jsx igonre these UI chages
+null,undefined,empty,0,not a number
+{foodItems.length === 0 && <h3>I am still Hungry.!</h3>}
+
+Example
+function App() {
+  // let foodItems = ["Dal", "Green vegis", "Rice", "Salad", "Milk", "Ghee"];
+  let foodItems = [];
+
+  //remove the whole content of the page and only show the return value
+  // if (foodItems.length === 0) {
+  //   return <h3>I am still Hungry.!</h3>;
+  // }
+  return (
+    <>
+      <h1>Healthy Foods</h1>
+      {/* {foodItems.length === 0 ? <h3>I am still Hungry.!</h3> : null} */}
+      {foodItems.length === 0 && <h3>I am still Hungry.!</h3>}
+      <ul className="list-group">
+        {foodItems.map((item) => (
+          <li key={item} className="list-group-item">
+            {item}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default App;
+
+
+Props
+props passed from parent to child components and are immutable means you can't change the value in child components. props are passed as object
+we can pass props from parent as below
+<Item key={item} foodItem={item}></Item>
+here foodItem is the props and value is item
+
+to get it in child componet and use it as shown below
+const Item = (props) => {
+  return <li className="list-group-item">{props.foodItem}</li>;
+};
+export default Item;
+
+here in the props we will get the props foodItem that is passed from parent component
+
+we ca also use array destructing 
+const Item = (props) => {
+  let {foodItem} = props;
+  return <li className="list-group-item">{foodItem}</li>;
+};
+export default Item;
+
+alternative
+const Item = ({foodItem}) => {
+  return <li className="list-group-item">{foodItem}</li>;
+};
+export default Item;
+
+
+css modules
+it is used for component specifc styles and class name 
+can be same in different css modules for each component
+create a file Item.module.css in this below example
+here Item is the component name. first you have to import it on top of the component
+then you will get the different styles form the styles object like {styles["my-span"]}
+Example
+import styles from "./Item.module.css";
+
+const Item = ({ foodItem }) => {
+  return (
+    <li className={`list-group-item ${styles["my-item"]}`}>
+      <span className={styles["my-span"]}>{foodItem}</span>
+    </li>
+  );
+};
+export default Item;
+
+Passing as Children
+when we want to send some elements into a componet for display , and the component that takes the elemts donot care about what elemets we are Passing
+it only cares about the elements that it has show.
+when we have to send some data we send it through props but when we have to send a component inside another we have to send it through props.children
+we can use it as props.children, in below example Container component used in App component we are passing all the elemets as children from App componnet
+now for Container componet we can add more style into it or we display some other content inside the Container component.
+along with all other props a childer prop will come as well 
+Example
+Container.jsx
+import styles from "./Container.module.css";
+
+const Container = (props) => {
+  return <div className={styles.container}>{props.children}</div>;
+};
+export default Container;
+
+App.jsx
+function App() {
+  let foodItems = ["Dal", "Green vegis", "Rice", "Salad", "Milk", "Ghee"];
+  //let foodItems = [];
+
+  return (
+    <Container>
+      <h1 className="my-heading">Healthy Foods</h1>
+      <ErrorMessage foodItems={foodItems}></ErrorMessage>
+      <FoodItems foodItems={foodItems}></FoodItems>
+    </Container>
+  );
+}
+
+export default App;
+
+Events
+In below example we can pass event handling method as we passed method hadnleBuyButtonClick into onClick handler
+either we can pass this method inside anynomous method like this onClick={() => hadnleBuyButtonClick(foodItem)} if we want to
+send any argument into that method and when we dont want to method to call automatically then we can use the above approach.
+or we can pass the refernce of the handler like this onClick={( hadnleBuyButtonClick()} if we dont want to send the argumnet into that method then
+we can use the above way to use the method reference passed into the onClick event.
+we can also get a event object by default inside the onClick handler as this  onClick={(event) => hadnleBuyButtonClick(event)}
+here this event is of type synthetic event it is not similar  to windows event.
+
+import styles from "./Item.module.css";
+
+const Item = ({ foodItem }) => {
+  let hadnleBuyButtonClick = (item) => {
+    console.log(`${item} item bought`);
+  };
+
+  return (
+    <li className={`list-group-item ${styles["my-item"]}`}>
+      <span className={styles["my-span"]}>{foodItem}</span>
+      <button
+        type="button"
+        className={`btn btn-primary ${styles.button}`}
+        onClick={() => hadnleBuyButtonClick(foodItem)}
+      >
+        Buy
+      </button>
+    </li>
+  );
+};
+export default Item;
+
+
+Passing function via props
+we know that we can pass data via props from parent to child component
+same way we can pass fucntion as props from parent into child.
+when parents send props into child parent communicating with child when child wants to communicate with parent 
+child do it by emiting events.
+in the example FoodItems component passing food item data to show in Item componet same way FoodItems component 
+can pass the behavour for Buy button click into Item component. so when Buy button clicked from Item component (child)
+it will call the event handler method passed from FoodItems component (parent)
+
+Example : FoodItems passed hadnleBuyButtonClick handler method into Item componet and Item componet is using the handler method
+FoodItems.jsx
+import Item from "./Item";
+
+const FoodItems = ({ foodItems }) => {
+  return (
+    <ul className="list-group">
+      {foodItems.map((item) => (
+        <Item
+          key={item}
+          foodItem={item}
+          hadnleBuyButtonClick={() => console.log(`${item} bought`)}
+        ></Item>
+      ))}
+    </ul>
+  );
+};
+export default FoodItems;
+
+Item.jsx
+import styles from "./Item.module.css";
+
+const Item = ({ foodItem, hadnleBuyButtonClick }) => {
+  return (
+    <li className={`list-group-item ${styles["my-item"]}`}>
+      <span className={styles["my-span"]}>{foodItem}</span>
+      <button
+        type="button"
+        className={`btn btn-primary ${styles.button}`}
+        onClick={hadnleBuyButtonClick}
+      >
+        Buy
+      </button>
+    </li>
+  );
+};
+export default Item;
+
+Functional componet are stateless and props are immutable
+when we have to update a text and show it in UI based on a button click then we can't do it in normal functional components as
+componetns is paint one time after button click value is changing but it's not painting the page again means not loading that
+component again so we are not able to view the change data.
+to fix this issue we have State so that we can save the data in state and show it UI and repaint the UI (relaod the UI with the previous data)
+state is a hook, we can identify a hook what ever starts with use
+
+React Icon Librray
+to use react icons we can go to https://react-icons.github.io/react-icons/
+we can install the react icons package by command npm install react-icons --save
+after installing search for a icon like i seacrhed delete on click of the selected icon
+then it will show the import statement and component to use 
+import { AiFillDelete } from "react-icons/ai";   -- import 
+<AiFillDelete /> -- component
+Example 
+import { AiFillDelete } from "react-icons/ai";
+
+function TodoItem({ todoName, todoDate, onDelete }) {
+  return (
+    <div className="container">
+      <div className="row my-row">
+        <div className="col-6">{todoName}</div>
+        <div className="col-4">{todoDate}</div>
+        <div className="col-2">
+          <button
+            type="button"
+            className="btn btn-danger my-button"
+            onClick={() => onDelete(todoName)}
+          >
+            <AiFillDelete />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+export default TodoItem;
+
+Form 
+Form is used to get all input data and send it to server for saving on button click when the button is of type submit.
+on submit button click the page will reload and the form data (takwn from all inputs of the form )wille be posted to server url to save .
+To prevent the page relaod you can call the event.preventDefault() so after using prevent defult 
+it will not reload the form by default but you can call ane other methods rather than doing the default work to relaod page and submit the form data into a URL. 
+we can set the forms OnSubmit handler . so when Submit button clciked it will call the onSubmit handler .we can remove the onCLick handler from button and add it to forms onSubmit handler
+when button type is button then it's not  submit button, if we don't specify type while adding button html tag then it's by default a submit button
+
+Example
+import { useState } from "react";
+import { MdAddComment } from "react-icons/md";
+
+function AddTodo({ onCreateButtonClick }) {
+  let [todoName, setTodoName] = useState("");
+  let [dueDate, setdueDate] = useState("");
+
+  let onTodoNameChange = (event) => {
+    setTodoName(event.target.value);
+  };
+  let onDueDateChange = (event) => {
+    setdueDate(event.target.value);
+  };
+
+  let handleCreateButtonClick = (event) => {
+    event.preventDefault();
+    onCreateButtonClick(todoName, dueDate);
+    setTodoName("");
+    setdueDate("");
+  };
+
+  return (
+    <div className="container addtodo-container">
+      <form className="row my-row" onSubmit={handleCreateButtonClick}>
+        <div className="col-6">
+          <input
+            type="text"
+            placeholder="Enter Todo Here"
+            value={todoName}
+            onChange={onTodoNameChange}
+          />
+        </div>
+        <div className="col-4">
+          <input type="date" value={dueDate} onChange={onDueDateChange} />
+        </div>
+        <div className="col-2">
+          <button type="submit" className="btn btn-success my-button">
+            <MdAddComment />
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+export default AddTodo;
+
+
+Use Ref Hooks
+hooks can be used inside components and in custom components.
+when we use the use Sate it hold the value,but rerender the componet repaint the dom every time when we set the state
+but using UseRef we can hold the value but it will repaint the page it will not rerender the components
+useRef is used to access the dom element value. it can be passed as props amd it is also can be used to hold the previous value of state.
+
+before use ref we were using use state when we enter some text on Todoname element onChnage handler for that element is called 
+and then we are set the state with the text in the element. when we set the state the AddTodo componet repaint.
+so not to repaint on every charcter enter in the Todoname input we can use the use ref hook as we can have the value that 
+is enetered in the input but we donot want to rerender the AddTodo componet. so with state we were repaint the AddTodo componet on each character entered on the todoname element.
+
+we also were doing the two way binding when a character is entered 
+in Todoname we were setting it it to state in onChnge handler and setting the state value to blank on the create button click
+and setting the state value to inputs value attribute , so that after create button click the text in Todoname input will be blank. 
+we dont need this two way binding also if we use the ref hook.
+
+ we dont need the below code
+
+  let [todoName, setTodoName] = useState("");
+  let [dueDate, setdueDate] = useState("");
+
+  let onTodoNameChange = (event) => {
+    setTodoName(event.target.value);
+  };
+  let onDueDateChange = (event) => {
+    setdueDate(event.target.value);
+  };
+
+   <input type="text" placeholder="Enter Todo Here"
+            value={todoName}
+            onChange={onTodoNameChange}
+   />
+
+we can use the useRef as shown below
+import { useRef } from "react";
+let todoNameElement = useRef("");
+
+and we can use it on any element in jsx as 'ref' attribute.
+ <input type="text" placeholder="Enter Todo Here" ref={todoNameElement}
+  />
+
+when getting the value of the element we can get it by useRef name .current as shown below
+todoNameElement.current.value
+Example
+AddTodo.jsx from Topic28-33 folder
+
+import { useRef } from "react";
+import { MdAddComment } from "react-icons/md";
+
+function AddTodo({ onCreateButtonClick }) {
+  let todoNameElement = useRef("");
+  let dueDateElement = useRef("");
+
+  let handleCreateButtonClick = (event) => {
+    event.preventDefault();
+    let todoName = todoNameElement.current.value;
+    let dueDate = dueDateElement.current.value;
+    
+    onCreateButtonClick(todoName, dueDate);
+    
+    todoNameElement.current.value = "";
+    dueDateElement.current.value = "";
+  };
+
+  return (
+    <div className="container addtodo-container">
+      <form className="row my-row" onSubmit={handleCreateButtonClick}>
+        <div className="col-6">
+          <input
+            type="text"
+            placeholder="Enter Todo Here"
+            ref={todoNameElement}
+          />
+        </div>
+        <div className="col-4">
+          <input type="date" ref={dueDateElement} />
+        </div>
+        <div className="col-2">
+          <button type="submit" className="btn btn-success my-button">
+            <MdAddComment />
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+export default AddTodo;
+
+you can find all detils and implementation related to useRef hook in Topic28-34 folder
+
+
+Update State from previous state using functional update
+when updating a state from the previous state value then best way is to pass a method it's called functional updates
+into setthenameofstate() method as sometimes it will hold old state data that is already updated.
+
+Example
+in below example rather than spreading the todoItems and adding the new item and set the state
+we can pass a function into setTodoItems method to create the newTodoItem to set the state and in that method we will
+get the todoItems in the currentTodoItems and we can spread the currentTodoItems rather than spreading the
+todoItems to craete newTodoItem .after creating newTodoItem you can return it.
+this is the best way to set a state.
+
+code from below 
+let [todoItems, setTodoItems] = useState([]);
+
+  let handleCreateButtonClick = (itemName, dueDate) => {
+    let newTodoItem = [...todoItems, { name: itemName, dueDate: dueDate }];
+    setTodoItems(newTodoItem);
+  };
+
+changed into below code with passing method into the setTodoItems state method.
+
+let [todoItems, setTodoItems] = useState([]);
+
+  let handleCreateButtonClick = (itemName, dueDate) => {
+    setTodoItems((currentTodoItems) => {
+      let newTodoItem = [...currentTodoItems,{ name: itemName, dueDate: dueDate }];
+      return newTodoItem;
+    });
+  };
+
+you can find all detils and implementation related to useRef hook in Topic28-34 folder
+
+Cntext API
+it is used to keep the states , data in a single place so that this state or data can
+be passed to some of the components where it is needed and those components are wrapped inside context , context will 
+not be availabe to those componets where it is not needed those components are not wrapped inside the context
+
+it came to fix the issue that some component jsut take a prop and pass it into their child but they donot use that prop
+so that prop is just passed into one to another componet till it reach the componet where it is needed.
+so to fix this prop drilling not to pass the prop into the component where it is not needed we use context API
+By using conext api where it is needed that componnet can get the data from conext api and use it , rather than getting 
+the prop  passed from one to another component unnecessaryily.
+
+we can craete a context in a new folder name as store we always keep data related logic in store folder.
+the conetxt will be used as a component so while creating context we can create them with first letter caps. 
+This context component can be used as a wrapper componet for the componets where we want to pass the conetxt data. context component will take the 
+wrapped components as children. the component that is wrapped inside context component can get the context data and use it.
+
+before context provider we were passing the state data as props to the components, but now with the context we can provide the state data to context
+the components that are wrapped inside the context provider can get the state data from context.what ever data is in the value prop of 
+context when value is changed the context will repaint (means components inside context will repaint).
+
+creating  context TodoItemsContext using createContext() method, while creating context we can give the values as given below
+for todoItems as [] ,addNewItem as blank method,deleteItem as blank method so that it will show in auto complete in the components where we will get these values from conetxt
+in below example we are getting the context in TodoItems >> TodoItem, AddTodo and WelcomeMessage component 
+
+import { createContext } from "react";
+export const TodoItemsContext = createContext({
+  todoItems: [],
+  addNewItem: () => {},
+  deleteItem: () => {},
+});
+
+Use TodoItemsContext in App.jsx like below in value prop we have to pass the data that we want the context to share to wrapped componets
+ <TodoItemsContext.Provider
+      value={{
+        todoItems: todoItems,
+        addNewItem: addNewItem,
+        deleteItem: deleteItem,
+      }}
+    > 
+    some other components
+    </TodoItemsContext.Provider>
+
+get data from context in the components that are wrapped inside the context as shown below by using useContext method
+import { useContext } from "react";
+import { TodoItemsContext } from "../store/todo-items-store";
+  const {todoItems} = useContext(TodoItemsContext);
+
+const { deleteItem } = useContext(TodoItemsContext);
+<button  type="button" className="btn btn-danger my-button" onClick={() => deleteItem(todoName)} >
+            <AiFillDelete />
+ </button>
+ in above code we are getting the delete button click event handler method (deleteItem) from context and  using it in onClick event handler on Delete button click in TodoItem component
+
+as we get the todoItems array data from TodoItemsContext so we dont have to pass the todoItems as prop from app component into TodoItems component
+and we can also pass handleDeleteButtonClick method to conext value which component want to use the delete method they can get it from context and use it .
+we can pass multiple values as a object into context value prop. we can pass any value and methods into context.
+
+like we were passing the todoItems like this as prop from App component as below
+<TodoItems todoItems={todoItems} onDelete={handleDeleteButtonClick} ></TodoItems>
+
+now the code will be like below  we dont have to pass the todoItems and handleDeleteButtonClick method as prop into that TodoItems component
+TodoItems component will get that value from the context object inside TodoItems component.
+ <TodoItemsContext.Provider
+      value={{
+        todoItems: todoItems,
+        addNewItem: addNewItem,
+        deleteItem: deleteItem,
+      }}
+    >
+      <center className="todo-container">
+        <AppName></AppName>
+        <AddTodo></AddTodo>
+        <WelcomeMessage></WelcomeMessage>
+        <TodoItems></TodoItems>
+      </center>
+    </TodoItemsContext.Provider>
+
+  you can find all details and implementation related to conetxt in ContextAPI folder
+
+
+
+  Use Reducer
+  This reducer hook is offers more control on the complex state logic that use State, means reducer is superior to the state
+  while creating useReducer it takes a reducer mthod that is pure fucntion and intial state value.
+  instade of state we can use reducer when the state has complex logic.
+  
+  const [state, dispatch] = useReducer(reducer, initialState).
+  let [todoItems, dispatchTodoItems] = useReducer(todoItemsReducer, []);
+  here todoItems is the current state value , dispatchTodoItems is a method that we will call with an action object
+  , todoItemsReducer is a pure fucntion that will take action object and current state value and return the updated state value based on action.
+  
+  we will call this dispatchTodoItems method from event handler method (i.e: deleteItem or addNewItem) and this dispatchTodoItems will dispatch a action object that contians the data 
+  then the  todoItemsReducer method will get the data and action in action object and current state value based on that todoItemsReducer reducer mthod will update the state based on the action and return the updated state.
+  in this way event handler method will dispatch the action and no idea about the logic and logic will be in the todoItemsReducer method it will take care 
+  of that what we want to do inside the Create button click.
+
+  in Short : event handler method >> dispatch action with data >> reducer method get the action object with data 
+  and current state value then based on that it will update the state value and return it.
+
+
+Example 
+in below example 
+addNewItem event handler doing nothing just passing the itemName and dueDate data in
+payload object and type in newItemAction object by  dispatchTodoItems method and this newItemAction object is catch by  todoItemsReducer method .
+
+todoItemsReducer is the reducer method that takes the current state (i.e currentTodoItems) and action object
+based on action wheather it is create ("NEW_ITEM") or delete ("DELETE_ITEM") it update the state (i.e newTodoItems) based on current state (i.e currentTodoItems) and return it
+and it is get by todoItems object that we used while creating UseReducer.
+
+App component code
+
+import AddTodo from "./components/AddTodo";
+import AppName from "./components/AppName";
+import TodoItems from "./components/TodoItems";
+import "./App.css";
+import WelcomeMessage from "./components/WelcomeMessage";
+import { TodoItemsContext } from "./store/todo-items-store";
+import { useReducer } from "react";
+
+let todoItemsReducer = (currentTodoItems, action) => {
+  let newTodoItems = currentTodoItems;
+
+  if (action.type === "NEW_ITEM") {
+    newTodoItems = [
+      ...currentTodoItems,
+      { name: action.payload.itemName, dueDate: action.payload.dueDate },
+    ];
+  } else if (action.type === "DELETE_ITEM") {
+    newTodoItems = currentTodoItems.filter(
+      (item) => item.name !== action.payload.itemName
+    );
+  }
+  return newTodoItems;
+};
+
+function App() {
+  let [todoItems, dispatchTodoItems] = useReducer(todoItemsReducer, []);
+
+  let addNewItem = (itemName, dueDate) => {
+    let newItemAction = {
+      type: "NEW_ITEM",
+      payload: { itemName: itemName, dueDate: dueDate },
+    };
+    dispatchTodoItems(newItemAction);
+
+    // setTodoItems((currentTodoItems) => {
+    //   let newTodoItems = [
+    //     ...currentTodoItems,
+    //     { name: itemName, dueDate: dueDate },
+    //   ];
+    //   return newTodoItems;
+    // });
+  };
+
+  let deleteItem = (todoName) => {
+    let deleteItemAction = {
+      type: "DELETE_ITEM",
+      payload: { itemName: todoName },
+    };
+    dispatchTodoItems(deleteItemAction);
+
+    // let newTodoItems = todoItems.filter((item) => item.name !== todoName);
+    // setTodoItems(newTodoItems);
+  };
+
+  return (
+    <TodoItemsContext.Provider
+      value={{
+        todoItems: todoItems,
+        addNewItem: addNewItem,
+        deleteItem: deleteItem,
+      }}
+    >
+      <center className="todo-container">
+        <AppName></AppName>
+        <AddTodo></AddTodo>
+        <WelcomeMessage></WelcomeMessage>
+        <TodoItems></TodoItems>
+      </center>
+    </TodoItemsContext.Provider>
+  );
+}
+
+export default App;
+
+Move reducer and COntext code into store
+now we can move all code related to data and edit the data into store as components only be used for UI .
+state or reducer or data updation can be done in store. so it will minimise the code in components.
+by using this approach we can move the state management logic into store (i.e todo-items-store) and App componet is clean and hold only UI related things.
+
+In below example we have moved all code related to reducer and updaing the state into todo-items-store file by creating a new TodoItemsContextProvider component
+we pass the componets (that needs the conetxt to get data and event from it) as children prop into  TodoItemsContextProvider component
+
+we will use the TodoItemsContext context (as component) in the TodoItemsContextProvider componet and inside TodoItemsContext.provider context we will use the children prop
+so what ever component are wrapped between TodoItemsContextProvider component passed as children prop from app component into TodoItemsContextProvider Component and
+this children prop is used inside the <TodoItemsContext.Provider> context component in the TodoItemsContextProvider componet.
+
+we use the reducer method and will pass the event handling methods and todoItems data in this TodoItemsContextProvider componet as we are returning the TodoItemsContext context
+from this TodoItemsContextProvider componet.
+Now this TodoItemsContextProvider component is a wrapper component that takes children component and use the context and pass the context into children components.
+
+in below example AppName ,AddTodo ,WelcomeMessage ,TodoItems components are passed as children into TodoItemsContextProvider component in App.jsx component
+and this children componetns are passed into TodoItemsContext.Provider inside the TodoItemsContextProvider component in todo-items-store.jsx file.
+
+Example the aboce code of App componet is changed into below code, you can find all the code in Reducer folder
+
+
+App.jsx code 
+
+import AddTodo from "./components/AddTodo";
+import AppName from "./components/AppName";
+import TodoItems from "./components/TodoItems";
+import "./App.css";
+import WelcomeMessage from "./components/WelcomeMessage";
+import TodoItemsContextProvider from "./store/todo-items-store";
+
+function App() {
+  return (
+    <TodoItemsContextProvider>
+      <center className="todo-container">
+        <AppName></AppName>
+        <AddTodo></AddTodo>
+        <WelcomeMessage></WelcomeMessage>
+        <TodoItems></TodoItems>
+      </center>
+    </TodoItemsContextProvider>
+  );
+}
+
+export default App;
+
+
+todo-items-store.jsx file 
+this code contains TodoItemsContextProvider component and TodoItemsContext
+
+import { useReducer } from "react";
+import { createContext } from "react";
+
+export const TodoItemsContext = createContext({
+  todoItems: [],
+  addNewItem: () => {},
+  deleteItem: () => {},
+});
+
+let todoItemsReducer = (currentTodoItems, action) => {
+  let newTodoItems = currentTodoItems;
+
+  if (action.type === "NEW_ITEM") {
+    newTodoItems = [
+      ...currentTodoItems,
+      { name: action.payload.itemName, dueDate: action.payload.dueDate },
+    ];
+  } else if (action.type === "DELETE_ITEM") {
+    newTodoItems = currentTodoItems.filter(
+      (item) => item.name !== action.payload.itemName
+    );
+  }
+  return newTodoItems;
+};
+
+const TodoItemsContextProvider = ({ children }) => {
+  let [todoItems, dispatchTodoItems] = useReducer(todoItemsReducer, []);
+
+  let addNewItem = (itemName, dueDate) => {
+    let newItemAction = {
+      type: "NEW_ITEM",
+      payload: { itemName: itemName, dueDate: dueDate },
+    };
+    dispatchTodoItems(newItemAction);
+  };
+
+  let deleteItem = (todoName) => {
+    let deleteItemAction = {
+      type: "DELETE_ITEM",
+      payload: { itemName: todoName },
+    };
+    dispatchTodoItems(deleteItemAction);
+  };
+
+  return (
+    <TodoItemsContext.Provider
+      value={{
+        todoItems: todoItems,
+        addNewItem: addNewItem,
+        deleteItem: deleteItem,
+      }}
+    >
+      {children}
+    </TodoItemsContext.Provider>
+  );
+};
+export default TodoItemsContextProvider;
+
+UseCase :
+we can use state for small tasks and states , but when we have to pass state data into multiple componets then
+we can use context , when the state management is complex and is big and we have to modify the state based on previous state data and 
+we have to give state by updating it to the small components then use reducre.
+
+
+
+Fetch API 
+It is used to fetch data by api call, it returns a promise first when it calls API then that promise get fullfilled returns another promise
+with response object there we will get the data.
+we pass a API url into the fetch function from where we will be getting the data. this fetch function returns a promise.
+as fetching data from API takes some time so it will not return data directly it will return a promise , so that we can write code when the promise fullfilled then what to do with the data.
+when the promise is fullfilled and data returned successfully then will write what to do with the data when the promise id fullfilled in the then function 
+in below example we are converting the response into json . then after that we use another then fucntion to log the data into console.
+
+To get data from free third party dummy API to simulate that we are getting data from API.
+using this site for the dummy API  :https://dummyjson.com/docs/posts
+
+fetch('https://dummyjson.com/posts')   >> return a promise
+.then(res => res.json())  >> after some time it will return another promise with data
+.then(console.log);       >> here data will be logged into console
+
+you will get the all details to fetch in advance_react_fetch  folder. here we are fetching the data on 'Get Posts from Server' button click in Home tab.
+
+
+
+use Effect Hook
+in last topic we got to know how to fetch data from API and that we were doing on 'Get Posts from Server' button click
+here we want to load the data from server when the App component loads for the first time.
+
+so for that can write the fetch code outside of the button click event handler then first when the PostList component paint
+then it will show WelcomeMessage component as first time there are no posts. then the fetch code will run and it will fetch and add the posts into postList state 
+so once the postlist state is updated with the posts from fetch the PostList component will repaint and this time 
+it has all the posts from fetch so it will show all the posts.
+
+but the issue with this , every time the postList state will updated and repaint happens that many time the fetch will  try to get data from API
+to solve this and load the data first time only we can add a state (i.e dataFetched), first time the state vale to false
+and when the dataFetched state value is fasle then load data from fetch once the data is fetched then set the dataFetched value to true.
+so it will not fecth any data if the dataFetched state value is true.
+
+Now we donot need that button 'Get Posts from Server' by clcik of this we were fetching posts data from API and showing it
+so we remove the dependcy on the button to load data from server as now we can fetch data from server for the first time when app component is paint
+
+but this approach is not correct as for only one lifecycle (load data for the first time when app component paint) we are doing it through
+state , if there are more lifecycle like when user click on Home tab (change in selectedTab state in app component) after coming from Create Post tab then load the posts
+then i have to create more states.
+
+Exmaple : PostList component with  dataFetched state with handleGetPostsClick event handler
+
+import { useContext, useState } from "react";
+import Post from "./Post";
+import { PostListContext } from "../store/Post-List-Store";
+import WelcomeMessage from "./WelcomeMessage";
+
+const PostList = () => {
+  const { postList, createInitialPosts } = useContext(PostListContext);
+
+  const [dataFetched, setDataFetched] = useState(false);
+
+  if (!dataFetched) {
+    fetch("https://dummyjson.com/posts")
+      .then((res) => res.json())
+      .then((data) => createInitialPosts(data.posts));
+
+    setDataFetched(true);
+  }
+
+  const handleGetPostsClick = () => {};
+
+  return (
+    <>
+      {postList.length === 0 && (
+        <WelcomeMessage handleGetPostsClick={handleGetPostsClick} />
+      )}
+      {postList.map((post) => (
+        <Post key={post.id} post={post}></Post>
+      ))}
+    </>
+  );
+};
+export default PostList;
+
+
+so now to fix these issues we can use use Effect hook  
+Defination:
+it will hadle the side effect of data fetching and event listeners. this hook take two argumnets one is the method to fecth data 
+and other argument is may be [] , nothing , some prop or state or some data [data] (i.e [] or nothing or [data])
+we can also use multiple useEffect hooks to handle different data fetching side effects separately.
+
+useEffect runs automatically after every render by default for each three arugment metioned above
+[] >> An empty array in the 2nd argument means the effect runs once (runs at intial render)
+nothing >> run after every re-render  and runs at intial render
+[data ] >> By providing a dependency array in the second argument, useEffect will only run when specified variables or props or state change 
+and also runs at intial render.
+
+here dependency array or dependency list that we pass in the 2nd argument of useEffect hook.
+
+so to fix the data fetch issue in above example where we used the stae to manage when to fetch the data or not,
+we can use useEffect hook with the second argument as [] (i.e: empty array) so it will fetch the data at intial render when app component paint for the first time
+
+Example : PostList component with useEffect hook and removed dataFetched state and handleGetPostsClick event handler for button 'Get Posts from Server' click to get data from server and removed the dependcy on the button. 
+in below example in useEffect hook we passed a anynomous fucntion and a empty array [] ,insdie that anynomous fucntion we are passing the data fetch logic
+so now data is fected at intial render only once.
+
+import { useContext, useEffect } from "react";
+import Post from "./Post";
+import { PostListContext } from "../store/Post-List-Store";
+import WelcomeMessage from "./WelcomeMessage";
+
+const PostList = () => {
+  const { postList, createInitialPosts } = useContext(PostListContext);
+
+  useEffect(() => {
+    fetch("https://dummyjson.com/posts")
+      .then((res) => res.json())
+      .then((data) => createInitialPosts(data.posts));
+  }, []);
+
+  return (
+    <>
+      {postList.length === 0 && <WelcomeMessage />}
+      {postList.map((post) => (
+        <Post key={post.id} post={post}></Post>
+      ))}
+    </>
+  );
+};
+export default PostList;
+
+you will get the all details to fetch in advance-react-useEffect-loadingstate  folder
+
+Loading State
+so when we run the app in slow we can do that by doing inspect in web page go to Network tab and set the No Throtlling
+dropdown to slow 3g to simulate if the interent is slow and it takes time to fetch data from API.
+ideally when there are no posts fetched from sever then only show the WelcomeMessage component that shows 'There are no posts'
+when the data is fetching from server i have no idea wheather posts will come or not.
+so when fetching data from server we can show the loader or progress bar and when there are no data fetched from server we can show WelcomeMessage component that shows 'There are no posts'
+when there are posts fetched successfully we can show PostList component with post lists.
+
+so to save the state that we are still fetching the data we create a state (i.e fetching) and the initial value is false.
+when we start fetching we will set the state fetching to true, when the fetching state is true we will show the LoadingSpinner component 
+once the data is fecthed we can set the fetching state to false so the PostList component repaint and at that time the posts are fecthed so it will show with post list data
+and LoadingSpinner component will close as when fetching state is false LoadingSpinner component will not show
+
+Example: as you can see in below we have one fetching state and when fethcing data in useEffect hook we are setting the state to true
+and when fetching state is true we show LoadingSpinner component and when data is fetched we set fetching state to false
+as we changed the state value the PostList component will repaint and at that time we have added condition  when !fetching (i.e: !false means true)
+we will show WelcomeMessage and Post components
+
+import { useContext, useEffect, useState } from "react";
+import Post from "./Post";
+import { PostListContext } from "../store/Post-List-Store";
+import WelcomeMessage from "./WelcomeMessage";
+import LoadingSpinner from "./LoadingSpinner";
+
+const PostList = () => {
+  const { postList, createInitialPosts } = useContext(PostListContext);
+
+  const [fetching, setFetching] = useState(false);
+
+  useEffect(() => {
+    setFetching(true);
+
+    fetch("https://dummyjson.com/posts")
+      .then((res) => res.json())
+      .then((data) => {
+        createInitialPosts([]);
+        setFetching(false);
+      });
+  }, []);
+
+  return (
+    <>
+      {fetching && <LoadingSpinner />}
+      {!fetching && postList.length === 0 && <WelcomeMessage />}
+      {!fetching &&
+        postList.map((post) => <Post key={post.id} post={post}></Post>)}
+    </>
+  );
+};
+export default PostList;
+
+LoadingSpinner component
+
+const LoadingSpinner = () => {
+  return (
+    <div className="d-flex justify-content-center loading-spinner">
+      <div
+        className="spinner-border"
+        role="status"
+        style={{ width: "5rem", height: "5rem" }}
+      >
+        <span className="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  );
+};
+export default LoadingSpinner;
+
+you will get the all details to fetch in advance-react-useEffect-loadingstate  folder
+
+useEffect hook cleanup
+if we return a function from `useEffect` it will allows for cleanup, ideal for removing event listeners.
+this cleanup method will be called when the component is dieing means if we are call to server to get some data 
+while the data is fetching user move to create post tab then this useEffect cleanup method will run to cancell all
+the calls to API when the component is dieing it means as user moved to another tab so now we dont need the API call so we are cleaning up the API call.
+cleanup method use in useEffect is shown in below exmaple 
+where we are logging "Cleaning up UseEffect." into console.
+
+Advance useEffect 
+to abort the API  call that is already in progress means data is fetching and user move to 'Create Post' tab 
+then we can use the below code in useEffect method
+ const controller = new AbortController();
+    const signal = controller.signal;
+
+and we can send the signal object into the fetch method and in the useEffect hooks cleanup method we can do 
+controller.abort(); as shown in below example
+
+this will throw as an error while abort the API call this error will be logged in console
+
+Example PostList component
+
+import { useContext, useEffect, useState } from "react";
+import Post from "./Post";
+import { PostListContext } from "../store/Post-List-Store";
+import WelcomeMessage from "./WelcomeMessage";
+import LoadingSpinner from "./LoadingSpinner";
+
+const PostList = () => {
+  const { postList, createInitialPosts } = useContext(PostListContext);
+  const [fetching, setFetching] = useState(false);
+
+  useEffect(() => {
+    setFetching(true);
+
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    fetch("https://dummyjson.com/posts", { signal })
+      .then((res) => res.json())
+      .then((data) => {
+        createInitialPosts(data.posts);
+        setFetching(false);
+      });
+
+    return () => {
+      console.log("Cleaning up UseEffect.");
+      controller.abort();
+    };
+  }, []);
+
+  return (
+    <>
+      {fetching && <LoadingSpinner />}
+      {fetching == false && postList.length === 0 && <WelcomeMessage />}
+      {fetching == false &&
+        postList.map((post) => <Post key={post.id} post={post} />)}
+    </>
+  );
+};
+export default PostList;
+
+you will get the all details to fetch in advance-react-useEffect-loadingstate  folder
